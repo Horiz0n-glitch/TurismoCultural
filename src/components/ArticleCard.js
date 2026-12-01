@@ -1,23 +1,13 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import mediaData from '@/data/media.json';
+import { getArticleImage } from '@/lib/article-media';
 import { PhotoIcon } from '@heroicons/react/24/outline';
 
-// Extract first image URL from HTML content
-function extractFirstImage(html) {
-  if (!html) return null;
-  const match = html.match(/<img[^>]+src=["\'](https?:\/\/[^"\']+)["\']/i);
-  return match ? match[1] : null;
-}
-
 export default function ArticleCard({ article, showCategory = true, variant = 'default' }) {
-  const { id, title, slug, excerpt, date_created, category_names, featured_media_id, content_html } = article;
+  const { id, title, slug, excerpt, date_created, category_names } = article;
+  const cardClassName = variant === 'home' ? 'article-card home-article-card' : 'article-card';
 
-  // Find the image: first try media.json, then extract from content
-  const mediaItem = featured_media_id
-    ? mediaData.find(m => m.id === featured_media_id)
-    : null;
-  const imageUrl = mediaItem?.url || extractFirstImage(content_html) || null;
+  const imageUrl = getArticleImage(article);
 
   // Clean excerpt
   const cleanExcerpt = excerpt
@@ -75,7 +65,7 @@ export default function ArticleCard({ article, showCategory = true, variant = 'd
   }
 
   return (
-    <article className="article-card">
+    <article className={cardClassName}>
       {imageUrl ? (
         <div style={{ position: 'relative', width: '100%', height: 180, overflow: 'hidden' }}>
           <Image
