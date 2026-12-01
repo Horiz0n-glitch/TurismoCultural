@@ -2,29 +2,20 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { PhotoIcon } from '@heroicons/react/24/outline';
 import { formatDate } from '@/lib/utils';
+import { getArticleImage } from '@/lib/article-media';
 import type { Article, MediaItem } from '@/types';
-
-function extractFirstImage(html: string | undefined): string | null {
-  if (!html) return null;
-  const match = html.match(/<img[^>]+src=["'](https?:\/\/[^"']+)["']/i);
-  return match ? match[1] : null;
-}
 
 interface ArticleCardProps {
   article: Article;
   media?: MediaItem[];
   showCategory?: boolean;
-  variant?: 'default' | 'compact';
+  variant?: 'default' | 'compact' | 'home';
 }
 
 export default function ArticleCard({ article, media = [], showCategory = true, variant = 'default' }: ArticleCardProps) {
-  const { id, title, slug, excerpt, date_created, category_names, featured_media_id, content_html } = article;
-
-  // Prefer the article's CMS image, then an image embedded in its content.
-  const mediaItem = featured_media_id
-    ? media.find(m => m.id === featured_media_id)
-    : null;
-  const imageUrl = mediaItem?.url || extractFirstImage(content_html) || null;
+  const { id, title, slug, excerpt, date_created, category_names } = article;
+  const imageUrl = getArticleImage(article, media);
+  const cardClassName = variant === 'home' ? 'article-card home-article-card' : 'article-card';
 
   // Clean excerpt
   const cleanExcerpt = excerpt
@@ -70,7 +61,7 @@ export default function ArticleCard({ article, media = [], showCategory = true, 
   }
 
   return (
-    <article className="article-card">
+    <article className={cardClassName}>
       {imageUrl ? (
           <div style={{ position: 'relative', width: '100%', height: 205, overflow: 'hidden' }}>
           <Image
