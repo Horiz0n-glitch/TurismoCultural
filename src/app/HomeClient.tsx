@@ -1,12 +1,12 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import ArticleCard from '@/components/ArticleCard';
 import HomeCarousel from '@/components/HomeCarousel';
+import HomeTopicSection from '@/components/HomeTopicSection';
+import ProvinceExplorer from '@/components/ProvinceExplorer';
 import { slugify } from '@/lib/utils';
-import { argentineProvinces } from '@/lib/provinces';
 import type { Article, Category, MediaItem } from '@/types';
 import type { SiteSettings } from '@/lib/content';
 
@@ -74,6 +74,8 @@ export default function HomeClient({ articles, categories, media, settings }: Ho
       .filter(article => article.status === 'publish')
       .sort((a, b) => new Date(b.date_created || 0).getTime() - new Date(a.date_created || 0).getTime());
   }, [articles]);
+
+  const topicCards = useMemo(() => HOME_TOPICS.map(topic => ({ ...topic, href: topicHref(topic, categories) })), [categories]);
 
   const filteredArticles = useMemo(() => {
     if (!searchQuery) return sortedArticles;
@@ -169,52 +171,10 @@ export default function HomeClient({ articles, categories, media, settings }: Ho
 
         {!isSearching && (
           <>
-            <nav className="home-topic-links" aria-label="Explorar temas">
-              {HOME_TOPICS.map(topic => (
-                <Link className="home-topic-link" href={topicHref(topic, categories)} key={topic.label}>
-                  <span className="home-topic-copy">
-                    <strong>{topic.label}</strong>
-                    <span>{topic.description}</span>
-                  </span>
-                  <span className="home-topic-arrow" aria-hidden="true">↗</span>
-                </Link>
-              ))}
-            </nav>
+            <HomeTopicSection topics={topicCards} articles={sortedArticles} media={media} />
 
-            <section className="home-province-section" aria-labelledby="province-explorer-title">
-              <div className="province-explorer">
-                <div className="province-explorer-heading">
-                  <div>
-                    <span className="province-explorer-eyebrow">Argentina, destino por destino</span>
-                    <h2 id="province-explorer-title">Explorá por provincia</h2>
-                  </div>
-                  <p>Historias, patrimonio y experiencias culturales de todo el país.</p>
-                </div>
-                <nav className="province-grid" aria-label="Provincias argentinas">
-                  {argentineProvinces.map((province, index) => {
-                    const category = categories.find(item =>
-                      item.slug === province.slug || slugify(item.name) === province.slug
-                    );
-                    return (
-                      <Link
-                        key={province.slug}
-                        href={'/categoria/' + province.slug}
-                        className="province-card"
-                        aria-label={'Explorar ' + province.displayName}
-                      >
-                        <span className="province-card-index" aria-hidden="true">
-                          {String(index + 1).padStart(2, '0')}
-                        </span>
-                        <span className="province-card-name">{province.name}</span>
-                        <span className="province-card-count">
-                          {category?.count || 0} notas <span aria-hidden="true">→</span>
-                        </span>
-                      </Link>
-                    );
-                  })}
-                </nav>
-              </div>
-            </section>
+            <ProvinceExplorer articles={sortedArticles} categories={categories} media={media} />
+
           </>
         )}
       </div>
