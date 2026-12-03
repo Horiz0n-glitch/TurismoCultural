@@ -4,40 +4,11 @@ import { useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import ArticleCard from '@/components/ArticleCard';
 import HomeCarousel from '@/components/HomeCarousel';
-import HomeTopicSection from '@/components/HomeTopicSection';
 import ProvinceExplorer from '@/components/ProvinceExplorer';
-import { slugify } from '@/lib/utils';
 import type { Article, Category, MediaItem } from '@/types';
 import type { SiteSettings } from '@/lib/content';
 
 const POSTS_PER_PAGE = 15;
-
-const HOME_TOPICS = [
-  {
-    label: 'Destinos',
-    description: 'Lugares para conocer y recorrer',
-    categorySlugs: ['destinos', 'turismo'],
-    search: 'destinos',
-  },
-  {
-    label: 'Patrimonio',
-    description: 'Historia, arquitectura y tradiciones',
-    categorySlugs: ['patrimonio', 'cultura'],
-    search: 'patrimonio',
-  },
-  {
-    label: 'Agenda Cultural',
-    description: 'Festivales, ferias y propuestas',
-    categorySlugs: ['agenda', 'agenda-cultural', 'eventos'],
-    search: 'agenda cultural',
-  },
-  {
-    label: 'Gastronomía',
-    description: 'Sabores de cada región',
-    categorySlugs: ['gastronomia'],
-    search: 'gastronomía',
-  },
-];
 
 interface HomeClientProps {
   articles: Article[];
@@ -53,16 +24,6 @@ function normalizeSearch(text: string): string {
     .replace(/[\u0300-\u036f]/g, '');
 }
 
-function topicHref(topic: typeof HOME_TOPICS[number], categories: Category[]): string {
-  const category = categories.find(item =>
-    topic.categorySlugs.includes(slugify(item.slug || item.name))
-  );
-
-  return category
-    ? '/categoria/' + (category.slug || slugify(category.name))
-    : '/?s=' + encodeURIComponent(topic.search);
-}
-
 export default function HomeClient({ articles, categories, media, settings }: HomeClientProps) {
   const [visibleCount, setVisibleCount] = useState(POSTS_PER_PAGE);
   const searchParams = useSearchParams();
@@ -74,8 +35,6 @@ export default function HomeClient({ articles, categories, media, settings }: Ho
       .filter(article => article.status === 'publish')
       .sort((a, b) => new Date(b.date_created || 0).getTime() - new Date(a.date_created || 0).getTime());
   }, [articles]);
-
-  const topicCards = useMemo(() => HOME_TOPICS.map(topic => ({ ...topic, href: topicHref(topic, categories) })), [categories]);
 
   const filteredArticles = useMemo(() => {
     if (!searchQuery) return sortedArticles;
@@ -170,12 +129,7 @@ export default function HomeClient({ articles, categories, media, settings }: Ho
         )}
 
         {!isSearching && (
-          <>
-            <HomeTopicSection topics={topicCards} articles={sortedArticles} media={media} />
-
-            <ProvinceExplorer articles={sortedArticles} categories={categories} media={media} />
-
-          </>
+          <ProvinceExplorer articles={sortedArticles} categories={categories} media={media} />
         )}
       </div>
     </main>

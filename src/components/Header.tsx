@@ -17,124 +17,83 @@ export default function Header({ navigation }: { navigation: NavigationItem[] })
   const pathname = usePathname();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [provincesOpen, setProvincesOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [scrolled, setScrolled] = useState(false);
+  const provinceMenuRef = useRef<HTMLDivElement>(null);
 
-  const navRef1 = useRef<HTMLUListElement>(null);
-  const [canScrollLeft1, setCanScrollLeft1] = useState(false);
-  const [canScrollRight1, setCanScrollRight1] = useState(true);
-
-  const navRef2 = useRef<HTMLUListElement>(null);
-  const [canScrollLeft2, setCanScrollLeft2] = useState(false);
-  const [canScrollRight2, setCanScrollRight2] = useState(true);
+  const sectionItems = navigation.filter(item => item.section === 'topics');
+  const provinceItems = navigation.filter(item => item.section === 'provinces');
+  const provinceActive = provinceItems.some(item => isActive(item.href));
 
   function isActive(href: string): boolean {
     if (href === '/') return pathname === '/';
     return pathname.startsWith(href);
   }
 
+  function closeMenus() {
+    setMenuOpen(false);
+    setProvincesOpen(false);
+  }
+
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 10);
-    };
-    window.addEventListener('scroll', handleScroll);
+    const handleScroll = () => setScrolled(window.scrollY > 10);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const checkScroll = (ref: React.RefObject<HTMLUListElement | null>, setLeft: (v: boolean) => void, setRight: (v: boolean) => void) => {
-    if (ref.current) {
-      const el = ref.current;
-      setLeft(el.scrollLeft > 5);
-      setRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 5);
-    }
-  };
+  useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        setProvincesOpen(false);
+      }
+    };
 
-  const scrollNav = (ref: React.RefObject<HTMLUListElement | null>, direction: number, setLeft: (v: boolean) => void, setRight: (v: boolean) => void) => {
-    if (ref.current) {
-      ref.current.scrollBy({ left: direction * 200, behavior: 'smooth' });
-      setTimeout(() => checkScroll(ref, setLeft, setRight), 300);
-    }
-  };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, []);
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
+  useEffect(() => {
+    if (!provincesOpen) return;
+
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (!provinceMenuRef.current?.contains(event.target as Node)) setProvincesOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOnOutsideClick);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsideClick);
+    };
+  }, [provincesOpen]);
+
+  const handleSearch = (event: React.FormEvent) => {
+    event.preventDefault();
     if (searchQuery.trim()) {
       router.push(`/?s=${encodeURIComponent(searchQuery.trim())}`);
-      setMenuOpen(false);
+      closeMenus();
     }
   };
 
-  const renderNavRow = (
-    items: NavItem[],
-    ref: React.RefObject<HTMLUListElement | null>,
-    canLeft: boolean,
-    canRight: boolean,
-    setLeft: (v: boolean) => void,
-    setRight: (v: boolean) => void,
-    compact: boolean
-  ) => (
-    <div className={styles.scrollContainer} style={items.length ? undefined : { display: 'none' }}>
-      {canLeft && (
-        <button
-          onClick={() => scrollNav(ref, -1, setLeft, setRight)}
-          aria-label="Desplazar izquierda"
-          className={styles.scrollBtnLeft}
-        >
-          ‹
-        </button>
-      )}
-
-      <nav aria-label={compact ? 'Secciones del sitio' : 'Destinos por provincia'} onScroll={() => checkScroll(ref, setLeft, setRight)}>
-        <ul
-          ref={ref}
-          className={[
-            styles.navList,
-            compact ? styles.navListCompact : '',
-            menuOpen ? styles.navListWrapped : '',
-          ].filter(Boolean).join(' ')}
-        >
-          {items.map((item, i) => (
-            <li key={`${item.href}-${i}`} className={styles.navItem}>
-              <Link
-                href={item.href}
-                onClick={() => setMenuOpen(false)}
-                className={[
-                  styles.navLink,
-                  compact ? styles.navLinkCompact : '',
-                  isActive(item.href) ? styles.navLinkActive : '',
-                ].filter(Boolean).join(' ')}
-              >
-                {item.label === 'CABA' ? 'CDAD. DE BS. AS.' : item.label.toUpperCase()}
-              </Link>
-              {i < items.length - 1 && (
-                <span className={styles.separator}>|</span>
-              )}
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      {canRight && (
-        <button
-          onClick={() => scrollNav(ref, 1, setLeft, setRight)}
-          aria-label="Desplazar derecha"
-          className={styles.scrollBtnRight}
-        >
-          ›
-        </button>
-      )}
-    </div>
+  const renderLink = (item: NavItem, index: number, className: string) => (
+    <li key={`${item.href}-${index}`} className={styles.navItem}>
+      <Link
+        href={item.href}
+        onClick={closeMenus}
+        aria-current={isActive(item.href) ? 'page' : undefined}
+        className={`${className} ${isActive(item.href) ? styles.navLinkActive : ''}`}
+      >
+        {item.label}
+      </Link>
+    </li>
   );
 
   return (
-    <header
-      className={`${styles.header} ${scrolled ? styles.headerScrolled : styles.headerNotScrolled}`}
-    >
+    <header className={`${styles.header} ${scrolled ? styles.headerScrolled : styles.headerNotScrolled}`}>
       <div className={styles.accentBar} />
 
       <div className={styles.logoBar}>
         <div className={styles.logoContainer}>
-          <Link href="/" className={styles.logoLink}>
+          <Link href="/" className={styles.logoLink} onClick={closeMenus}>
             <Image
               src="/logo-tc.png"
               alt="Turismo Cultural"
@@ -146,31 +105,32 @@ export default function Header({ navigation }: { navigation: NavigationItem[] })
           </Link>
 
           <div className={styles.rightSection}>
-            <form
-              onSubmit={handleSearch}
-              className={styles.searchForm}
-            >
+            <form onSubmit={handleSearch} className={styles.searchForm} role="search">
               <input
-                type="text"
-                placeholder="Buscar..."
+                type="search"
+                placeholder="Buscar en el sitio"
                 aria-label="Buscar artículos"
                 value={searchQuery}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
+                onChange={event => setSearchQuery(event.target.value)}
                 className={styles.searchInput}
               />
               <button type="submit" aria-label="Buscar" className={styles.searchBtn}>
-                <MagnifyingGlassIcon className="icon icon-xs" />
+                <MagnifyingGlassIcon className="icon icon-xs" aria-hidden="true" />
               </button>
             </form>
 
             <button
-              onClick={() => setMenuOpen(!menuOpen)}
+              type="button"
+              onClick={() => {
+                setMenuOpen(open => !open);
+                setProvincesOpen(false);
+              }}
               aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
               aria-expanded={menuOpen}
               aria-controls="site-navigation"
               className={`${styles.mobileToggle} ${menuOpen ? styles.mobileToggleOpen : ''}`}
             >
-              {menuOpen ? '✕ CERRAR' : '☰ MENÚ'}
+              <span className={styles.menuIcon} aria-hidden="true"><span /><span /><span /></span>
             </button>
           </div>
         </div>
@@ -182,27 +142,34 @@ export default function Header({ navigation }: { navigation: NavigationItem[] })
       >
         <div className={styles.navContainer}>
           <div className={`${styles.navRowWrapper} ${menuOpen ? styles.navRowWrapperVisible : ''}`}>
-            {renderNavRow(
-              navigation.filter(item => item.section === 'provinces'),
-              navRef1,
-              canScrollLeft1,
-              canScrollRight1,
-              setCanScrollLeft1,
-              setCanScrollRight1,
-              false
-            )}
+            <nav aria-label="Secciones principales" className={styles.primaryNav}>
+              <ul className={styles.navList}>
+                {sectionItems.map((item, index) => renderLink(item, index, styles.navLink))}
+              </ul>
+            </nav>
 
-            <div className={styles.rowDivider}>
-              {renderNavRow(
-                navigation.filter(item => item.section === 'topics'),
-                navRef2,
-                canScrollLeft2,
-                canScrollRight2,
-                setCanScrollLeft2,
-                setCanScrollRight2,
-                true
-              )}
-            </div>
+            {provinceItems.length > 0 && (
+              <div className={styles.provinceMenu} ref={provinceMenuRef}>
+                <button
+                  type="button"
+                  className={`${styles.provinceTrigger} ${provincesOpen ? styles.provinceTriggerOpen : ''} ${provinceActive ? styles.provinceTriggerActive : ''}`}
+                  onClick={() => setProvincesOpen(open => !open)}
+                  aria-expanded={provincesOpen}
+                  aria-controls="province-navigation"
+                >
+                  <span>Provincias</span>
+                  <span className={styles.chevron} aria-hidden="true" />
+                </button>
+
+                {provincesOpen && (
+                  <nav id="province-navigation" aria-label="Provincias argentinas" className={styles.provincePanel}>
+                    <ul className={styles.provinceGrid}>
+                      {provinceItems.map((item, index) => renderLink(item, index, styles.provinceLink))}
+                    </ul>
+                  </nav>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>

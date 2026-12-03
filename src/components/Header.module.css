@@ -3,7 +3,7 @@
   top: 0;
   z-index: 1000;
   background: #920000;
-  box-shadow: 0 1px 0 rgba(45, 0, 0, 0.25);
+  box-shadow: 0 1px 0 rgba(45, 0, 0, 0.2);
   transition: box-shadow 0.25s ease;
 }
 
@@ -12,7 +12,7 @@
 }
 
 .headerNotScrolled {
-  box-shadow: 0 1px 0 rgba(45, 0, 0, 0.25);
+  box-shadow: 0 1px 0 rgba(45, 0, 0, 0.2);
 }
 
 .accentBar {
@@ -28,14 +28,14 @@
 .navContainer {
   width: min(1200px, 100%);
   margin: 0 auto;
-  padding-left: 24px;
   padding-right: 24px;
+  padding-left: 24px;
 }
 
 .logoContainer {
   min-width: 0;
-  padding-top: 16px;
-  padding-bottom: 16px;
+  padding-top: 14px;
+  padding-bottom: 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -70,17 +70,16 @@
   align-items: center;
   width: min(320px, 100%);
   min-width: 0;
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  border-radius: 8px;
   overflow: hidden;
+  background: #fffdf9;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 9px;
   box-shadow: 0 3px 12px rgba(60, 0, 0, 0.12);
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
+  transition: box-shadow 0.2s ease;
 }
 
 .searchForm:focus-within {
   box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.28), 0 4px 14px rgba(60, 0, 0, 0.18);
-  transform: translateY(-1px);
 }
 
 .searchInput {
@@ -96,7 +95,7 @@
 }
 
 .searchInput::placeholder {
-  color: #8a6d6d;
+  color: #806969;
   opacity: 1;
 }
 
@@ -117,179 +116,248 @@
   background: #5f0000;
 }
 
+.searchBtn:focus-visible,
+.mobileToggle:focus-visible,
+.navLink:focus-visible,
+.provinceTrigger:focus-visible,
+.provinceLink:focus-visible {
+  outline: 3px solid #f3d38a;
+  outline-offset: 2px;
+}
+
 .mobileToggle {
   display: none;
   align-items: center;
   justify-content: center;
-  flex: 0 0 auto;
-  min-height: 40px;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
   border: 1px solid rgba(255, 255, 255, 0.42);
-  border-radius: 8px;
+  border-radius: 9px;
   background: rgba(255, 255, 255, 0.12);
   color: white;
-  padding: 0 14px;
-  font-size: 13px;
   cursor: pointer;
-  font-family: 'PT Sans', Arial, sans-serif;
-  font-weight: 700;
-  letter-spacing: 0.4px;
   transition: background 0.2s ease, border-color 0.2s ease;
 }
 
-.mobileToggle:hover,
-.mobileToggle:focus-visible {
+.mobileToggle:hover {
   background: rgba(255, 255, 255, 0.22);
   border-color: white;
-  outline: none;
+}
+
+.menuIcon {
+  display: flex;
+  width: 19px;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.menuIcon span {
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.mobileToggleOpen .menuIcon span:first-child {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.mobileToggleOpen .menuIcon span:nth-child(2) {
+  opacity: 0;
+}
+
+.mobileToggleOpen .menuIcon span:last-child {
+  transform: translateY(-6px) rotate(-45deg);
 }
 
 .navBar {
   position: relative;
-  background: #780000;
+  background: #690000;
 }
 
-.navBarClosed {
+.navBarClosed,
+.navBarOpen {
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-.navBarOpen {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+.navRowWrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  gap: 18px;
 }
 
-.navRowWrapper {
-  display: block;
+.primaryNav {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.navList,
+.provinceGrid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 .navList {
-  list-style: none;
   display: flex;
   align-items: center;
-  gap: 0;
-  min-height: 39px;
-  margin: 0;
-  padding: 0 8px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  white-space: nowrap;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-.navList::-webkit-scrollbar {
-  display: none;
-}
-
-.navListCompact {
-  min-height: 35px;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 
 .navItem {
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
+  min-width: 0;
 }
 
-.navLink {
-  display: block;
-  padding: 0 11px;
-  border-bottom: 2px solid transparent;
-  color: rgba(255, 255, 255, 0.78);
+.navLink,
+.provinceTrigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: rgba(255, 255, 255, 0.9);
+  padding: 0 12px;
   font-size: 12px;
   font-family: 'PT Sans', Arial, Helvetica, sans-serif;
   font-weight: 700;
-  letter-spacing: 0.35px;
-  line-height: 39px;
+  letter-spacing: 0.25px;
+  line-height: 1.2;
   text-decoration: none;
   text-transform: uppercase;
   transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
 }
 
-.navLinkCompact {
-  padding-left: 10px;
-  padding-right: 10px;
-  font-size: 11.5px;
-  line-height: 35px;
-}
-
 .navLink:hover,
-.navLink:focus-visible,
 .navLinkActive {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.12);
   color: white;
-  background: rgba(255, 255, 255, 0.1);
-  border-color: #ffd9d9;
-  outline: none;
 }
 
-.separator {
-  color: rgba(255, 255, 255, 0.18);
-  font-size: 11px;
-  user-select: none;
+.navLinkActive {
+  box-shadow: inset 0 -2px 0 #f3d38a;
 }
 
-.rowDivider {
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.scrollContainer {
+.provinceMenu {
   position: relative;
+  flex: 0 0 auto;
 }
 
-.scrollBtnLeft,
-.scrollBtnRight {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  z-index: 5;
-  width: 32px;
-  border: 0;
-  color: white;
-  background: #780000;
+.provinceTrigger {
+  gap: 10px;
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.08);
   cursor: pointer;
-  font-size: 20px;
-  line-height: 1;
 }
 
-.scrollBtnLeft {
-  left: 0;
+.provinceTrigger:hover,
+.provinceTriggerOpen {
+  border-color: rgba(255, 255, 255, 0.56);
+  background: rgba(255, 255, 255, 0.17);
+  color: #fff;
 }
 
-.scrollBtnRight {
+.provinceTriggerActive {
+  box-shadow: inset 0 -2px 0 #f3d38a;
+}
+
+.chevron {
+  width: 7px;
+  height: 7px;
+  margin-top: -4px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.18s ease, margin 0.18s ease;
+}
+
+.provinceTriggerOpen .chevron {
+  margin-top: 4px;
+  transform: rotate(225deg);
+}
+
+.provincePanel {
+  position: absolute;
+  top: calc(100% + 8px);
   right: 0;
+  z-index: 20;
+  width: min(660px, calc(100vw - 48px));
+  max-height: min(60vh, 440px);
+  overflow: auto;
+  border: 1px solid #eadfce;
+  border-radius: 12px;
+  background: #fffdf9;
+  box-shadow: 0 14px 36px rgba(42, 13, 9, 0.2);
+  padding: 12px;
 }
 
-.scrollBtnLeft:hover,
-.scrollBtnRight:hover {
-  background: #5f0000;
+.provinceGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.provinceLink {
+  display: block;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: #4d2520;
+  padding: 9px 10px;
+  font-size: 13px;
+  line-height: 1.25;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.provinceLink:hover,
+.provinceLink.navLinkActive {
+  border-color: #ead8c0;
+  background: #f6eee4;
+  color: #780000;
+  box-shadow: none;
 }
 
 @media (max-width: 900px) {
   .logoContainer,
   .navContainer {
-    padding-left: 18px;
     padding-right: 18px;
+    padding-left: 18px;
   }
 
   .logoContainer {
     gap: 18px;
   }
 
+  .navRowWrapper {
+    gap: 10px;
+  }
+
   .navLink {
-    padding-left: 8px;
-    padding-right: 8px;
+    padding-right: 9px;
+    padding-left: 9px;
+    font-size: 11px;
   }
 }
 
 @media (max-width: 768px) {
   .logoContainer,
   .navContainer {
-    padding-left: 14px;
     padding-right: 14px;
+    padding-left: 14px;
   }
 
   .logoContainer {
     gap: 10px;
-    padding-top: 12px;
-    padding-bottom: 12px;
+    padding-top: 11px;
+    padding-bottom: 11px;
   }
 
   .logoLink {
@@ -297,13 +365,13 @@
   }
 
   .logoLink img {
-    max-width: 170px;
-    max-height: 52px;
+    max-width: min(165px, 38vw);
+    max-height: 50px;
   }
 
   .rightSection {
     flex-basis: 0;
-    gap: 8px;
+    gap: 7px;
   }
 
   .searchForm {
@@ -312,8 +380,7 @@
   }
 
   .searchInput {
-    padding-left: 10px;
-    padding-right: 8px;
+    padding: 9px 9px;
     font-size: 13px;
   }
 
@@ -324,21 +391,6 @@
 
   .mobileToggle {
     display: inline-flex;
-    width: 42px;
-    height: 40px;
-    padding: 0;
-    font-size: 0;
-  }
-
-  .mobileToggle::before {
-    content: '☰';
-    font-size: 20px;
-    line-height: 1;
-  }
-
-  .mobileToggleOpen::before {
-    content: '×';
-    font-size: 26px;
   }
 
   .navRowWrapper {
@@ -347,55 +399,92 @@
 
   .navRowWrapperVisible {
     display: block;
-    padding: 8px 0 10px;
+    padding-top: 9px;
+    padding-bottom: 12px;
   }
 
-  .navList,
-  .navListCompact {
-    min-height: 0;
-    flex-wrap: wrap;
-    gap: 5px;
-    padding: 0 2px;
-    overflow: visible;
-    white-space: normal;
+  .navList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
   }
 
-  .navItem {
-    display: block;
+  .navLink {
+    display: flex;
+    width: 100%;
+    min-height: 42px;
+    border-color: rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.06);
+    padding: 8px 10px;
+    text-align: center;
+    overflow-wrap: anywhere;
   }
 
-  .navLink,
-  .navLinkCompact {
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 6px;
-    padding: 7px 9px;
-    font-size: 11px;
-    line-height: 1.2;
+  .navLinkActive {
+    border-color: rgba(243, 211, 138, 0.72);
+    background: rgba(255, 255, 255, 0.14);
   }
 
-  .separator {
-    display: none;
-  }
-
-  .rowDivider {
+  .provinceMenu {
     margin-top: 8px;
-    padding-top: 8px;
   }
 
-  .scrollBtnLeft,
-  .scrollBtnRight {
-    display: none;
+  .provinceTrigger {
+    display: flex;
+    width: 100%;
+    min-height: 42px;
+    justify-content: space-between;
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .provincePanel {
+    position: static;
+    width: 100%;
+    max-height: none;
+    margin-top: 6px;
+    border-radius: 9px;
+    box-shadow: none;
+    padding: 8px;
+  }
+
+  .provinceGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .provinceLink {
+    padding: 8px;
+    font-size: 12px;
   }
 }
 
 @media (max-width: 390px) {
-  .logoLink img {
-    max-width: 145px;
-  }
-
   .logoContainer,
   .navContainer {
-    padding-left: 12px;
     padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .logoContainer {
+    gap: 8px;
+  }
+
+  .logoLink img {
+    max-width: min(138px, 37vw);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header,
+  .searchForm,
+  .searchBtn,
+  .mobileToggle,
+  .menuIcon span,
+  .navLink,
+  .provinceTrigger,
+  .chevron,
+  .provinceLink {
+    transition-duration: 0.01ms;
   }
 }
