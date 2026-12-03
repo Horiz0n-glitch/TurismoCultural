@@ -100,7 +100,6 @@ export default function Header({ navigation }: { navigation: NavigationItem[] })
               width={220}
               height={65}
               priority
-              style={{ height: 'auto', width: 'auto', maxHeight: 65, maxWidth: 220 }}
             />
           </Link>
 

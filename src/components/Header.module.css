@@ -51,6 +51,8 @@
 
 .logoLink img {
   display: block;
+  width: auto;
+  height: auto;
   max-width: min(220px, 38vw);
   max-height: 64px;
   object-fit: contain;
