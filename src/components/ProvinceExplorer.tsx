@@ -30,31 +30,31 @@ const REGIONS: ProvinceRegion[] = [
     slug: 'norte',
     label: 'Norte',
     provinces: ['catamarca', 'jujuy', 'salta', 'santiago-del-estero', 'tucuman'],
-    pin: { left: '48%', top: '13%' },
+    pin: { left: '46%', top: '12%' },
   },
   {
     slug: 'litoral',
     label: 'Litoral',
     provinces: ['chaco', 'corrientes', 'entre-rios', 'formosa', 'misiones', 'santa-fe'],
-    pin: { left: '69%', top: '25%' },
+    pin: { left: '73%', top: '22%' },
   },
   {
     slug: 'centro',
     label: 'Centro',
     provinces: ['buenos-aires', 'caba', 'cordoba', 'la-pampa'],
-    pin: { left: '64%', top: '43%' },
+    pin: { left: '56%', top: '39%' },
   },
   {
     slug: 'cuyo',
     label: 'Cuyo',
     provinces: ['la-rioja', 'mendoza', 'san-juan', 'san-luis'],
-    pin: { left: '39%', top: '43%' },
+    pin: { left: '33%', top: '34%' },
   },
   {
     slug: 'patagonia',
     label: 'Patagonia',
     provinces: ['chubut', 'neuquen', 'rio-negro', 'santa-cruz', 'tierra-del-fuego'],
-    pin: { left: '49%', top: '69%' },
+    pin: { left: '27%', top: '70%' },
   },
 ];
 
@@ -176,22 +176,26 @@ export default function ProvinceExplorer({ articles, categories, media }: Provin
         </div>
 
         <div className="province-explorer-layout">
-          <aside className="province-map-panel" aria-label="Mapa esquemático de Argentina">
+          <aside className="province-map-panel" aria-label="Mapa de Argentina con límites provinciales">
             <p className="province-map-instruction">Elegí una región en el mapa</p>
             <div className="province-map-visual">
-              <svg className="province-map-shape" viewBox="0 0 220 500" role="img" aria-labelledby="province-map-title">
-                <title id="province-map-title">Mapa esquemático de Argentina</title>
-                <path
-                  d="M75 12 91 8 104 14 118 11 127 21 141 22 145 34 159 42 153 54 164 66 157 79 168 92 160 105 166 118 156 132 161 146 150 160 155 175 145 190 148 205 139 220 140 237 130 252 130 270 121 285 119 303 111 321 108 339 100 356 97 375 89 392 84 410 77 428 74 446 67 461 61 449 57 433 51 419 49 402 44 386 43 369 37 352 36 335 31 319 32 301 27 285 30 268 25 252 31 237 27 221 34 206 31 190 38 176 35 161 43 147 40 132 48 119 44 103 53 91 49 77 59 65 57 52 66 42 64 30 73 23Z"
-                  fill="currentColor"
-                />
-                <path d="M77 466 89 463 98 468 91 475 80 477Z" fill="currentColor" />
-              </svg>
+              <Image
+                className="province-map-shape"
+                src="/argentina-provinces.svg"
+                alt=""
+                fill
+                sizes="(max-width: 620px) 195px, (max-width: 800px) 210px, 230px"
+                unoptimized
+                aria-hidden="true"
+              />
               {REGIONS.map(region => (
                 <button
                   key={region.slug}
                   type="button"
-                  className={'province-map-pin' + (selectedRegion === region.slug ? ' is-active' : '')}
+                  className={
+                    'province-map-pin province-map-pin-' + region.slug +
+                    (selectedRegion === region.slug ? ' is-active' : '')
+                  }
                   style={{ left: region.pin.left, top: region.pin.top }}
                   aria-label={'Seleccionar región ' + region.label}
                   aria-pressed={selectedRegion === region.slug}
@@ -202,7 +206,11 @@ export default function ProvinceExplorer({ articles, categories, media }: Provin
                 </button>
               ))}
             </div>
-            <p className="province-map-caption">Argentina, región por región</p>
+            <p className="province-map-caption">
+              <strong>{allProvinceCount}</strong> provincias
+              <span aria-hidden="true">·</span>
+              <strong>{REGIONS.length}</strong> regiones
+            </p>
           </aside>
 
           <div className="province-destinations">
